@@ -1,0 +1,172 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Menu, X, LogOut, Bell, Gauge } from 'lucide-react';
+import Logo from '../components/Logo';
+import { useAuth } from '../context/AuthContext';
+import { useData } from '../context/DataContext';
+import type { ActivityEntry } from '../services/types';
+import { useToast } from '../context/ToastContext';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
+
+export interface NavItem {
+  to: string;
+  label: string;
+  icon: React.ComponentType<{ size?: number | string; className?: string }>;
+  end?: boolean;
+}
+
+export default function DashboardLayout({ items, homePath }: { items: NavItem[]; homePath: string }) {
+  const { user, logout } = useAuth();
+  const { activities } = useData();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [showActivities, setShowActivities] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+    setShowActivities(false);
+  }, [location.pathname]);
+
+  const doLogout = () => {
+    logout();
+    setConfirmLogout(false);
+    toast('You have been signed out.', 'info');
+    navigate('/', { replace: true });
+  };
+
+  const initials = user?.fullName.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+
+  const sidebar = (
+    <div className="flex h-full flex-col">
+      <div className="px-5 pt-6 pb-7">
+        <Logo to={homePath} />
+      </div>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
+        {items.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={() => setOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
+                isActive
+                  ? 'bg-gradient-to-r from-royal-500/30 to-electric-500/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-electric-400/30'
+                  : 'text-mist-400 hover:bg-white/[0.06] hover:text-white'
+              }`
+            }
+          >
+            <item.icon size={18} />
+            {item.label}
+          </NavLink>
+        ))}
+        <button
+          onClick={() => setConfirmLogout(true)}
+          className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-mist-400 transition-all duration-200 hover:bg-danger-500/10 hover:text-danger-400"
+        >
+          <LogOut size={18} />
+          Logout
+        </button>
+      </nav>
+      <div className="border-t border-white/[0.07] p-4">
+        <Link to={`${homePath}/settings`} onClick={() => setOpen(false)} className="glass-soft flex items-center gap-3 p-3 transition-colors hover:bg-white/[0.08]">
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${user?.avatarColor ?? 'from-royal-500 to-electric-500'} text-xs font-bold text-white`}>
+            {initials}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-white">{user?.fullName}</p>
+            <p className="truncate text-xs text-mist-500">{user?.role === 'ADMIN' ? 'Administrator' : 'Customer'}</p>
+          </div>
+        </Link>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen">
+      {/* Desktop sidebar */}
+      <aside className="glass fixed inset-y-0 left-0 z-40 hidden w-[264px] rounded-none border-y-0 border-l-0 lg:block">
+        {sidebar}
+      </aside>
+
+      {/* Mobile sidebar */}
+      {open && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-navy-950/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <aside className="glass-strong absolute inset-y-0 left-0 w-[280px] rounded-none animate-fade-up">{sidebar}</aside>
+        </div>
+      )}
+
+      <div className="flex min-h-screen flex-1 flex-col lg:ml-[264px]">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-navy-950/70 backdrop-blur-2xl">
+          <div className="flex h-16 items-center justify-between gap-4 px-5 sm:px-7">
+            <div className="flex items-center gap-3">
+              <button className="glass rounded-xl p-2 text-mist-100 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+                <Menu size={19} />
+              </button>
+              <div className="hidden items-center gap-2 text-sm text-mist-400 sm:flex">
+                <Gauge size={15} className="text-electric-300" />
+                {user?.role === 'ADMIN' ? 'Service Center Console' : 'Customer Portal'}
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <button
+                  onClick={() => setShowActivities((s) => !s)}
+                  className="glass relative rounded-xl p-2.5 text-mist-300 transition-colors hover:text-white"
+                  aria-label="Notifications"
+                >
+                  <Bell size={17} />
+                  {activities.length > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-electric-500 text-[9px] font-bold text-white">
+                      {Math.min(activities.length, 9)}
+                    </span>
+                  )}
+                </button>
+                {showActivities && (
+                  <div className="glass-strong absolute right-0 top-12 w-[min(88vw,340px)] rounded-2xl p-4 animate-fade-up">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-mist-400">Recent activity</p>
+                    <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+                      {activities.slice(0, 6).map((a: ActivityEntry) => (
+                        <div key={a.id} className="glass-soft flex items-start gap-2.5 p-3">
+                          <span
+                            className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                              a.type === 'success' ? 'bg-success-400' : a.type === 'warning' ? 'bg-warning-400' : 'bg-electric-400'
+                            }`}
+                          />
+                          <div>
+                            <p className="text-xs leading-relaxed text-mist-200">{a.message}</p>
+                            <p className="mt-0.5 text-[10px] text-mist-500">{new Date(a.date).toLocaleDateString()}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br ${user?.avatarColor ?? 'from-royal-500 to-electric-500'} text-xs font-bold text-white ring-2 ring-white/15`}>
+                {initials}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <main className="page-shell animate-fade-up" key={location.pathname}>
+          <Outlet />
+        </main>
+      </div>
+
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Sign out"
+        message="Are you sure you want to sign out of Vehicle Care?"
+        confirmLabel="Sign out"
+        onConfirm={doLogout}
+        onCancel={() => setConfirmLogout(false)}
+      />
+    </div>
+  );
+}

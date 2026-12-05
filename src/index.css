@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-navy-950 text-mist-100 font-body antialiased;
+    background-color: #eef0e9;
+    background-image:
+      radial-gradient(ellipse 70% 55% at 8% 0%, rgba(255, 255, 255, 0.92), transparent 65%),
+      radial-gradient(ellipse 55% 50% at 100% 55%, rgba(245, 190, 112, 0.18), transparent 72%),
+      linear-gradient(135deg, #eef0e9 0%, #e5e9e1 48%, #f1f1eb 100%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-royal-500/25 text-mist-100;
+  }
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.3);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(111, 126, 103, 0.42);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(111, 126, 103, 0.65);
+  }
+  input,
+  select,
+  textarea {
+    color-scheme: light;
+  }
+  select option {
+    @apply bg-navy-900 text-mist-100;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/[0.36] backdrop-blur-2xl border border-white/[0.6] rounded-2xl shadow-glass;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 18px 45px rgba(74, 77, 66, 0.14), 0 2px 8px rgba(74, 77, 66, 0.08);
+  }
+  .glass-strong {
+    @apply bg-white/[0.48] backdrop-blur-2xl border border-white/[0.72] rounded-2xl shadow-glass-lg;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 28px 70px rgba(74, 77, 66, 0.19), 0 4px 12px rgba(74, 77, 66, 0.08);
+  }
+  .glass-soft {
+    @apply bg-white/[0.26] backdrop-blur-xl border border-white/[0.5] rounded-xl;
+  }
+  .glass-hover {
+    @apply transition-all duration-300 hover:bg-white/[0.54] hover:border-white/[0.85] hover:-translate-y-1;
+  }
+  .glass-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-sheen::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 44%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold text-sm text-white
+      bg-gradient-to-r from-royal-500 via-royal-400 to-electric-500
+      shadow-[0_10px_24px_rgba(213,104,30,0.24)] border border-white/60
+      transition-all duration-300 hover:shadow-[0_12px_30px_rgba(213,104,30,0.34)] hover:brightness-105
+      hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold text-sm text-mist-100
+      bg-white/[0.38] backdrop-blur-xl border border-white/[0.7]
+      transition-all duration-300 hover:bg-white/[0.6] hover:border-white
+      hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold text-sm text-white
+      bg-gradient-to-r from-danger-500 to-danger-400 border border-white/50
+      shadow-[0_8px_24px_rgba(174,64,62,0.22)] transition-all duration-300
+      hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-mist-300
+      transition-all duration-200 hover:text-mist-100 hover:bg-white/[0.4] whitespace-nowrap;
+  }
+
+  .field-label {
+    @apply block text-xs font-semibold uppercase tracking-wider text-mist-300 mb-1.5;
+  }
+  .field-input {
+    @apply w-full rounded-xl bg-white/[0.48] backdrop-blur-xl border border-white/[0.72] px-4 py-2.5 text-sm text-mist-100
+      placeholder:text-mist-400 outline-none transition-all duration-200
+      focus:border-royal-400/70 focus:ring-2 focus:ring-royal-400/20 focus:bg-white/[0.68]
+      hover:border-white;
+  }
+  .field-input.error {
+    @apply border-danger-500/60 focus:border-danger-400/70 focus:ring-danger-400/20;
+  }
+  .field-error {
+    @apply mt-1.5 text-xs text-danger-500 flex items-center gap-1;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold border backdrop-blur-md;
+  }
+  .badge-blue { @apply bg-royal-500/15 text-royal-700 border-royal-400/35; }
+  .badge-cyan { @apply bg-electric-500/15 text-electric-600 border-electric-400/35; }
+  .badge-green { @apply bg-success-500/15 text-success-500 border-success-400/35; }
+  .badge-amber { @apply bg-warning-500/15 text-warning-500 border-warning-400/35; }
+  .badge-red { @apply bg-danger-500/15 text-danger-500 border-danger-400/35; }
+  .badge-gray { @apply bg-white/[0.3] text-mist-300 border-white/60; }
+  .badge-violet { @apply bg-violet2-500/15 text-violet2-500 border-violet2-400/35; }
+
+  .section-shell {
+    @apply max-w-7xl mx-auto px-5 sm:px-8 lg:px-12;
+  }
+  .page-shell {
+    @apply p-5 sm:p-7 lg:p-9 max-w-[1400px] mx-auto;
+  }
+  .table-head {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-mist-300 px-4 py-3 text-left;
+  }
+  .table-cell {
+    @apply px-4 py-3.5 text-sm text-mist-200 align-middle;
+  }
+  .table-row {
+    @apply border-b border-mist-500/15 transition-colors hover:bg-white/[0.3];
+  }
+
+  .btn-primary,
+  .btn-danger {
+    color: #fff !important;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-royal-600 via-royal-500 to-electric-600;
+  }
+  .anim-delay-1 { animation-delay: 0.08s; }
+  .anim-delay-2 { animation-delay: 0.16s; }
+  .anim-delay-3 { animation-delay: 0.24s; }
+  .anim-delay-4 { animation-delay: 0.32s; }
+  .anim-delay-5 { animation-delay: 0.4s; }
+
+  /* Existing screens use white-on-dark utility classes; make them readable on frosted surfaces. */
+  .text-white { color: #272a24; }
+  .text-mist-100 { color: #272a24; }
+  .text-mist-200 { color: #40443b; }
+  .text-mist-300 { color: #5d6256; }
+  .text-mist-400 { color: #788074; }
+  .text-mist-500 { color: #98a096; }
+  .bg-navy-950\/70 { background-color: rgba(244, 245, 239, 0.78); }
+  .bg-navy-950\/80 { background-color: rgba(244, 245, 239, 0.86); }
+  .bg-navy-950\/60 { background-color: rgba(244, 245, 239, 0.68); }
+  .bg-navy-950\/85 { background-color: rgba(244, 245, 239, 0.88); }
+}
