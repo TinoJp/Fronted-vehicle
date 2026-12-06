@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Car, Search, Plus, Pencil, Trash2, UserRound } from 'lucide-react';
+import { Car, Search, Plus, Pencil, Trash2, UserRound, ImagePlus, X } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../services/api';
+import { uploadImage } from '../../services/apiClient';
 import type { Vehicle } from '../../services/types';
 import Modal from '../../components/ui/Modal';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { EmptyState, Spinner } from '../../components/ui/States';
 import { Field } from '../../components/ui/Field';
-import { FUEL_TYPES, VehicleImage, vehicleImage, VehicleSpecs } from '../../components/ui/vehicleUtils';
+import { FUEL_TYPES, VehicleImage, VehicleSpecs } from '../../components/ui/vehicleUtils';
 
 const emptyForm = {
   customerId: '',
@@ -19,6 +20,7 @@ const emptyForm = {
   color: '',
   fuelType: 'Petrol',
   mileage: 0,
+  imageUrl: '',
 };
 
 export default function AdminVehicles() {
@@ -28,6 +30,7 @@ export default function AdminVehicles() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Vehicle | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Vehicle | null>(null);
@@ -50,12 +53,14 @@ export default function AdminVehicles() {
   const openAdd = () => {
     setEditing(null);
     setForm({ ...emptyForm, customerId: customers[0]?.id ?? '' });
+    setImageFile(null);
     setErrors({});
     setModalOpen(true);
   };
 
   const openEdit = (v: Vehicle) => {
     setEditing(v);
+    setImageFile(null);
     setForm({
       customerId: v.customerId,
       registrationNumber: v.registrationNumber,
@@ -65,6 +70,7 @@ export default function AdminVehicles() {
       color: v.color ?? '',
       fuelType: v.fuelType ?? 'Petrol',
       mileage: v.mileage ?? 0,
+      imageUrl: v.imageUrl ?? '',
     });
     setErrors({});
     setModalOpen(true);
@@ -88,11 +94,12 @@ export default function AdminVehicles() {
     if (!validate()) return;
     setSaving(true);
     try {
+      const imageUrl = imageFile ? await uploadImage(imageFile) : form.imageUrl || null;
       const payload = {
         ...form,
         year: Number(form.year),
         mileage: Number(form.mileage),
-        imageUrl: vehicleImage(form.color, 'https://images.pexels.com/photos/7985245/pexels-photo-7985245.jpeg?auto=compress&cs=tinysrgb&w=800'),
+        imageUrl,
       };
       if (editing) {
         await api.updateVehicle(editing.id, payload);
@@ -246,6 +253,45 @@ export default function AdminVehicles() {
               <input type="number" min={0} className="field-input" value={form.mileage} onChange={(e) => setForm({ ...form, mileage: Number(e.target.value) })} />
             </Field>
           </div>
+          <Field label="Vehicle Image">
+            <div className="space-y-2">
+              <label className="field-input flex cursor-pointer items-center gap-2 text-mist-400">
+                <ImagePlus size={16} />
+                <span>{form.imageUrl ? 'Choose a different image' : 'Upload a vehicle photo'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (!file.type.startsWith('image/')) {
+                      toast('Choose an image file.', 'error');
+                      e.target.value = '';
+                      return;
+                    }
+                    if (file.size > 3 * 1024 * 1024) {
+                      toast('Choose an image smaller than 3 MB.', 'error');
+                      e.target.value = '';
+                      return;
+                    }
+                    setImageFile(file);
+                    const reader = new FileReader();
+                    reader.onload = () => setForm((current) => ({ ...current, imageUrl: String(reader.result ?? '') }));
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
+              {form.imageUrl && (
+                <div className="relative w-fit">
+                  <img src={form.imageUrl} alt="Vehicle preview" className="h-24 w-36 rounded-lg object-cover" />
+                  <button type="button" onClick={() => { setForm({ ...form, imageUrl: '' }); setImageFile(null); }} className="absolute -right-2 -top-2 rounded-full bg-navy-900 p-1 text-white" aria-label="Remove vehicle image">
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+            </div>
+          </Field>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" className="btn-secondary" onClick={() => setModalOpen(false)} disabled={saving}>Cancel</button>
             <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save Vehicle'}</button>

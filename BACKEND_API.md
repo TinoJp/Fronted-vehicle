@@ -1,8 +1,9 @@
 # Vehicle Care backend API contract
 
-The frontend uses the REST API when `VITE_API_BASE_URL` is set. Copy `.env.example`
-to `.env` and set that variable to the Spring Boot API base URL (including `/api`).
-Without it, the app continues to use its local mock API.
+The frontend uses the Spring Boot REST API at `${VITE_API_BASE_URL}/api`. Copy
+`.env.example` to `.env` and set `VITE_API_BASE_URL` to the Spring Boot server
+origin (without `/api`); it defaults to `http://localhost:8080` for local
+development.
 
 All payloads and responses use JSON and the domain field names/types in
 [`src/services/types.ts`](./src/services/types.ts). Authenticated requests send
@@ -15,31 +16,38 @@ For errors, return a JSON body such as `{ "message": "Description" }`.
 
 | Method | Path | Request | Response |
 | --- | --- | --- | --- |
-| `POST` | `/auth/login` | `{ "email", "password" }` | Auth response |
-| `POST` | `/auth/register` | `{ "fullName", "email", "phone", "password" }` | Auth response |
-| `GET` | `/admin/users` | — | `User[]` (admin only) |
-| `PUT` | `/users/{id}` | Partial `fullName`, `phone`, `address` | `User` |
-| `PUT` | `/users/{id}/password` | `{ "currentPassword", "newPassword" }` | `User` |
-| `GET` | `/vehicles?customerId={id}` | Query optional | `Vehicle[]` |
-| `POST` | `/vehicles` | `Vehicle` without `id`, `createdAt` | `Vehicle` |
-| `PUT` | `/vehicles/{id}` | Partial `Vehicle` | `Vehicle` |
-| `DELETE` | `/vehicles/{id}` | — | `204` |
-| `GET` | `/services` | — | `Service[]` |
-| `POST` | `/services` | `Service` without `id` | `Service` |
-| `PUT` | `/services/{id}` | Partial `Service` | `Service` |
-| `DELETE` | `/services/{id}` | — | `204` |
-| `GET` | `/appointments?customerId={id}` | Query optional | `Appointment[]` |
-| `POST` | `/appointments` | `Appointment` without `id`, `reference`, `status`, `createdAt` | `Appointment` |
-| `PATCH` | `/appointments/{id}/status` | `{ "status", "note" }` | `Appointment` |
-| `GET` | `/repairs?appointmentIds={id1,id2}` | Query optional | `Repair[]` |
-| `POST` | `/repairs` | `{ "appointmentId" }` | `Repair` |
-| `PUT` | `/repairs/{id}` | Partial `Repair` without `id` | `Repair` |
-| `GET` | `/maintenance-records?customerId={id}` | Query optional | `MaintenanceRecord[]` |
-| `POST` | `/maintenance-records` | `MaintenanceRecord` without `id` | `MaintenanceRecord` |
-| `PUT` | `/maintenance-records/{id}` | Partial `MaintenanceRecord` | `MaintenanceRecord` |
-| `DELETE` | `/maintenance-records/{id}` | — | `204` |
-| `GET` | `/activities` | — | `ActivityEntry[]` |
-| `POST` | `/activities` | `{ "message", "type" }` | `ActivityEntry` |
+| `POST` | `/api/auth/login` | `{ "email", "password" }` | Auth response |
+| `POST` | `/api/auth/register` | `{ "fullName", "email", "phone", "password" }` | Auth response |
+| `GET` | `/api/admin/users` | — | `User[]` (admin only) |
+| `PUT` | `/api/users/{id}` | Partial `fullName`, `phone`, `address` | `User` |
+| `PUT` | `/api/users/{id}/password` | `{ "currentPassword", "newPassword" }` | `User` |
+| `GET` | `/api/vehicles?customerId={id}` | Query optional | `Vehicle[]` |
+| `POST` | `/api/vehicles` | `Vehicle` without `id`, `createdAt` | `Vehicle` |
+| `PUT` | `/api/vehicles/{id}` | Partial `Vehicle` | `Vehicle` |
+| `DELETE` | `/api/vehicles/{id}` | — | `204` |
+| `GET` | `/api/services` | — | `Service[]` |
+| `POST` | `/api/services` | `Service` without `id` | `Service` |
+| `PUT` | `/api/services/{id}` | Partial `Service` | `Service` |
+| `DELETE` | `/api/services/{id}` | — | `204` |
+| `GET` | `/api/appointments?customerId={id}` | Query optional | `Appointment[]` |
+| `POST` | `/api/appointments` | `Appointment` without `id`, `reference`, `status`, `createdAt` | `Appointment` |
+| `PATCH` | `/api/appointments/{id}/status` | `{ "status", "note" }` | `Appointment` |
+| `GET` | `/api/repairs?appointmentIds={id1,id2}` | Query optional | `Repair[]` |
+| `POST` | `/api/repairs` | `{ "appointmentId" }` | `Repair` |
+| `PUT` | `/api/repairs/{id}` | Partial `Repair` without `id` | `Repair` |
+| `GET` | `/api/maintenance-records?customerId={id}` | Query optional | `MaintenanceRecord[]` |
+| `POST` | `/api/maintenance-records` | `MaintenanceRecord` without `id` | `MaintenanceRecord` |
+| `PUT` | `/api/maintenance-records/{id}` | Partial `MaintenanceRecord` | `MaintenanceRecord` |
+| `DELETE` | `/api/maintenance-records/{id}` | — | `204` |
+| `GET` | `/api/activities` | — | `ActivityEntry[]` |
+| `POST` | `/api/activities` | `{ "message", "type" }` | `ActivityEntry` |
+| `POST` | `/api/upload` | `multipart/form-data` with a `file` field | `{ "url": "https://..." }` |
+
+Vehicle image forms send `multipart/form-data` with a `file` field to the
+Spring Boot `/api/upload` endpoint before creating or updating a vehicle. The
+backend uploads the image to R2 and returns its public URL, which is saved as
+`imageUrl`. The shared API client includes the current Bearer token and leaves
+multipart content-type boundaries to the browser.
 
 Only `registrationNumber`, `make`, and `model` are required on a vehicle.
 `year`, `color`, `fuelType`, `mileage`, `imageUrl`, and `retrievalLocation` are

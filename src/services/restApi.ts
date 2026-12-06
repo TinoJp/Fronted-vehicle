@@ -13,33 +13,7 @@ import type {
   Vehicle,
 } from './types';
 
-const TOKEN_KEY = 'vc_jwt';
-
-function baseUrl(): string {
-  return (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/+$/, '');
-}
-
-function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem(TOKEN_KEY);
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${baseUrl()}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeaders(),
-      ...(options.headers ?? {}),
-    },
-  });
-  if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error((body as { message?: string } | null)?.message ?? `Request failed (${res.status})`);
-  }
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
-}
+import { request } from './apiClient';
 
 interface AuthResponse {
   token: string;
@@ -52,7 +26,7 @@ export class RestApi implements VehicleCareApi {
     if (!response?.token || !response.user) {
       throw new Error('Invalid authentication response from the server.');
     }
-    localStorage.setItem(TOKEN_KEY, response.token);
+    localStorage.setItem('vc_jwt', response.token);
     return response.user;
   }
 
@@ -65,7 +39,7 @@ export class RestApi implements VehicleCareApi {
   }
 
   logout(): void {
-    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('vc_jwt');
   }
 
   getAccounts(): Promise<User[]> {

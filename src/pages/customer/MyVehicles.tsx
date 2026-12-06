@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../services/api';
+import { uploadImage } from '../../services/apiClient';
 import type { Vehicle } from '../../services/types';
 import Modal from '../../components/ui/Modal';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
@@ -33,6 +34,7 @@ export default function MyVehicles() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Vehicle | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [moreDetailsOpen, setMoreDetailsOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -57,6 +59,7 @@ export default function MyVehicles() {
   const openAdd = () => {
     setEditing(null);
     setForm(emptyForm);
+    setImageFile(null);
     setMoreDetailsOpen(false);
     setErrors({});
     setModalOpen(true);
@@ -64,6 +67,7 @@ export default function MyVehicles() {
 
   const openEdit = (v: Vehicle) => {
     setEditing(v);
+    setImageFile(null);
     setForm({
       registrationNumber: v.registrationNumber,
       make: v.make,
@@ -98,6 +102,7 @@ export default function MyVehicles() {
     if (!validate()) return;
     setSaving(true);
     try {
+      const imageUrl = imageFile ? await uploadImage(imageFile) : form.imageUrl || null;
       const payload = {
         ...form,
         year: form.year ? Number(form.year) : null,
@@ -105,7 +110,7 @@ export default function MyVehicles() {
         fuelType: form.fuelType || null,
         mileage: form.mileage ? Number(form.mileage) : null,
         customerId: user!.id,
-        imageUrl: form.imageUrl || null,
+        imageUrl,
         retrievalLocation: form.retrievalLocation.trim() || null,
       };
       if (editing) {
@@ -297,6 +302,7 @@ export default function MyVehicles() {
                           e.target.value = '';
                           return;
                         }
+                        setImageFile(file);
                         const reader = new FileReader();
                         reader.onload = () => setForm((current) => ({ ...current, imageUrl: String(reader.result ?? '') }));
                         reader.readAsDataURL(file);
@@ -306,7 +312,7 @@ export default function MyVehicles() {
                   {form.imageUrl && (
                     <div className="relative w-fit">
                       <img src={form.imageUrl} alt="Vehicle preview" className="h-24 w-36 rounded-lg object-cover" />
-                      <button type="button" onClick={() => setForm({ ...form, imageUrl: '' })} className="absolute -right-2 -top-2 rounded-full bg-navy-900 p-1 text-white" aria-label="Remove vehicle image">
+                      <button type="button" onClick={() => { setForm({ ...form, imageUrl: '' }); setImageFile(null); }} className="absolute -right-2 -top-2 rounded-full bg-navy-900 p-1 text-white" aria-label="Remove vehicle image">
                         <X size={14} />
                       </button>
                     </div>
