@@ -126,7 +126,7 @@
     @apply max-w-7xl mx-auto px-5 sm:px-8 lg:px-12;
   }
   .page-shell {
-    @apply p-5 sm:p-7 lg:p-9 max-w-[1400px] mx-auto;
+    @apply p-5 pb-24 sm:p-7 sm:pb-24 lg:p-9 lg:pb-9 max-w-[1400px] mx-auto;
   }
   .table-head {
     @apply text-[11px] font-semibold uppercase tracking-wider text-mist-300 px-4 py-3 text-left;

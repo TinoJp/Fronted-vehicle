@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, LogOut, Bell, Gauge } from 'lucide-react';
 import Logo from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +20,7 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
   const { activities } = useData();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [showActivities, setShowActivities] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -40,8 +41,16 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="px-5 pt-6 pb-7">
+      <div className="flex items-center justify-between px-5 pt-5 pb-5">
         <Logo to={homePath} />
+        <button
+          type="button"
+          className="glass rounded-xl p-2 text-mist-300 lg:hidden"
+          onClick={() => setOpen(false)}
+          aria-label="Close menu"
+        >
+          <X size={18} />
+        </button>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
         {items.map((item) => (
@@ -85,17 +94,19 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
   );
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen pb-20 lg:pb-0">
       {/* Desktop sidebar */}
       <aside className="glass fixed inset-y-0 left-0 z-40 hidden w-[264px] rounded-none border-y-0 border-l-0 lg:block">
         {sidebar}
       </aside>
 
-      {/* Mobile sidebar */}
+      {/* Mobile navigation menu */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-navy-950/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <aside className="glass-strong absolute inset-y-0 left-0 w-[280px] rounded-none animate-fade-up">{sidebar}</aside>
+          <aside className="glass-strong absolute inset-x-3 bottom-3 max-h-[82vh] overflow-hidden rounded-[24px] animate-fade-up">
+            {sidebar}
+          </aside>
         </div>
       )}
 
@@ -158,6 +169,29 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
           <Outlet />
         </main>
       </div>
+
+      <nav
+        className="glass-strong fixed inset-x-3 bottom-3 z-40 grid rounded-2xl px-1.5 py-1.5 lg:hidden"
+        style={{ gridTemplateColumns: `repeat(${Math.min(items.length, 5)}, minmax(0, 1fr))` }}
+        aria-label="Mobile navigation"
+      >
+        {items.slice(0, 5).map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={() => setOpen(false)}
+            className={({ isActive }) =>
+              `flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition-colors ${
+                isActive ? 'bg-royal-500/15 text-royal-700' : 'text-mist-400'
+              }`
+            }
+          >
+            <item.icon size={19} />
+            <span className="max-w-full truncate">{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
 
       <ConfirmDialog
         open={confirmLogout}

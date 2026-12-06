@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Menu, X, LogIn } from 'lucide-react';
 import Logo from './Logo';
@@ -68,7 +68,7 @@ export default function LandingNav() {
       </nav>
 
       {open && (
-        <div className="glass-strong mx-4 mb-4 flex flex-col gap-1 rounded-2xl p-3 lg:hidden animate-fade-up">
+        <div className="glass-strong fixed inset-x-3 bottom-3 flex max-h-[82vh] flex-col gap-1 overflow-y-auto rounded-2xl p-3 lg:hidden animate-fade-up">
           {links.map((l) => (
             <button
               key={l.to}
