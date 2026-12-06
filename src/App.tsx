@@ -9,6 +9,7 @@ import AuroraBackground from './components/AuroraBackground';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Logout from './pages/Logout';
 import CustomerDashboard from './pages/customer/CustomerDashboard';
 import MyVehicles from './pages/customer/MyVehicles';
 import BookService from './pages/customer/BookService';
@@ -38,6 +39,7 @@ export default function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<AuthGate><Login /></AuthGate>} />
               <Route path="/register" element={<AuthGate><Register /></AuthGate>} />
+              <Route path="/logout" element={<RequireAuth><Logout /></RequireAuth>} />
 
               {/* Customer portal */}
               <Route

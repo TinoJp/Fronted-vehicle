@@ -5,8 +5,6 @@ import Logo from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import type { ActivityEntry } from '../services/types';
-import { useToast } from '../context/ToastContext';
-import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 export interface NavItem {
   to: string;
@@ -16,26 +14,17 @@ export interface NavItem {
 }
 
 export default function DashboardLayout({ items, homePath }: { items: NavItem[]; homePath: string }) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { activities } = useData();
-  const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [showActivities, setShowActivities] = useState(false);
-  const [confirmLogout, setConfirmLogout] = useState(false);
 
   useEffect(() => {
     setOpen(false);
     setShowActivities(false);
   }, [location.pathname]);
-
-  const doLogout = () => {
-    logout();
-    setConfirmLogout(false);
-    toast('You have been signed out.', 'info');
-    navigate('/', { replace: true });
-  };
 
   const initials = user?.fullName.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
@@ -72,7 +61,7 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
           </NavLink>
         ))}
         <button
-          onClick={() => setConfirmLogout(true)}
+          onClick={() => navigate('/logout')}
           className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-mist-400 transition-all duration-200 hover:bg-danger-500/10 hover:text-danger-400"
         >
           <LogOut size={18} />
@@ -192,15 +181,6 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
           </NavLink>
         ))}
       </nav>
-
-      <ConfirmDialog
-        open={confirmLogout}
-        title="Sign out"
-        message="Are you sure you want to sign out of Vehicle Care?"
-        confirmLabel="Sign out"
-        onConfirm={doLogout}
-        onCancel={() => setConfirmLogout(false)}
-      />
     </div>
   );
 }
