@@ -5,6 +5,8 @@ import Logo from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import type { ActivityEntry } from '../services/types';
+import { useToast } from '../context/ToastContext';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 export interface NavItem {
   to: string;
@@ -14,12 +16,14 @@ export interface NavItem {
 }
 
 export default function DashboardLayout({ items, homePath }: { items: NavItem[]; homePath: string }) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { activities } = useData();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [showActivities, setShowActivities] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   useEffect(() => {
     setOpen(false);
@@ -28,7 +32,14 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
 
   const initials = user?.fullName.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
-  const sidebar = (
+  const doLogout = () => {
+    logout();
+    setConfirmLogout(false);
+    toast('You have been signed out.', 'info');
+    navigate('/login', { replace: true });
+  };
+
+  const sidebar = (mobile = false) => (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-5 pt-5 pb-5">
         <Logo to={homePath} />
@@ -42,7 +53,7 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
         </button>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-        {items.map((item) => (
+        {(mobile ? items.slice(5) : items).map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -61,14 +72,17 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
           </NavLink>
         ))}
         <button
-          onClick={() => navigate('/logout')}
+          onClick={() => {
+            setOpen(false);
+            setConfirmLogout(true);
+          }}
           className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-mist-400 transition-all duration-200 hover:bg-danger-500/10 hover:text-danger-400"
         >
           <LogOut size={18} />
           Logout
         </button>
       </nav>
-      <div className="border-t border-white/[0.07] p-4">
+      {!mobile && <div className="border-t border-white/[0.07] p-4">
         <Link to={`${homePath}/settings`} onClick={() => setOpen(false)} className="glass-soft flex items-center gap-3 p-3 transition-colors hover:bg-white/[0.08]">
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${user?.avatarColor ?? 'from-royal-500 to-electric-500'} text-xs font-bold text-white`}>
             {initials}
@@ -78,7 +92,7 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
             <p className="truncate text-xs text-mist-500">{user?.role === 'ADMIN' ? 'Administrator' : 'Customer'}</p>
           </div>
         </Link>
-      </div>
+      </div>}
     </div>
   );
 
@@ -86,7 +100,7 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
     <div className="flex min-h-screen pb-20 lg:pb-0">
       {/* Desktop sidebar */}
       <aside className="glass fixed inset-y-0 left-0 z-40 hidden w-[264px] rounded-none border-y-0 border-l-0 lg:block">
-        {sidebar}
+        {sidebar()}
       </aside>
 
       {/* Mobile navigation menu */}
@@ -94,7 +108,7 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-navy-950/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="glass-strong absolute inset-x-3 bottom-3 max-h-[82vh] overflow-hidden rounded-[24px] animate-fade-up">
-            {sidebar}
+            {sidebar(true)}
           </aside>
         </div>
       )}
@@ -160,7 +174,7 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
       </div>
 
       <nav
-        className="glass-strong fixed inset-x-3 bottom-3 z-40 grid rounded-2xl px-1.5 py-1.5 lg:hidden"
+        className="glass-strong fixed inset-x-3 bottom-3 z-40 grid rounded-2xl px-1.5 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] lg:hidden"
         style={{ gridTemplateColumns: `repeat(${Math.min(items.length, 5)}, minmax(0, 1fr))` }}
         aria-label="Mobile navigation"
       >
@@ -181,6 +195,16 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
           </NavLink>
         ))}
       </nav>
+
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Sign out"
+        message="Are you sure you want to sign out of Vehicle Care?"
+        confirmLabel="Sign out"
+        destructive
+        onConfirm={doLogout}
+        onCancel={() => setConfirmLogout(false)}
+      />
     </div>
   );
 }
