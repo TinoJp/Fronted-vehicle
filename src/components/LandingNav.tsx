@@ -71,23 +71,25 @@ export default function LandingNav() {
               key={link.to}
               type="button"
               onClick={() => jump(link.to)}
-              aria-label={link.label}
+              aria-label={`${link.label} — ${({ Home: 'Go to the homepage', Services: 'Browse available services', 'How it works': 'Learn how the service works', About: 'Learn about us' } as Record<string, string>)[link.label]}`}
               title={link.label}
-              className={`flex min-h-12 min-w-0 items-center justify-center rounded-xl transition-colors ${
+              className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 transition-colors ${
                 active ? 'bg-royal-500/15 text-royal-700' : 'text-mist-400 hover:bg-white/40'
               }`}
             >
-              <Icon size={22} strokeWidth={2.1} />
+              <Icon size={20} strokeWidth={2.1} />
+              <span className="max-w-full truncate text-[9px] font-medium leading-tight">{link.label}</span>
             </button>
           );
         })}
         <Link
           to="/login"
-          aria-label="Sign in"
+          aria-label="Sign in — Open the login page"
           title="Sign in"
-          className="flex min-h-12 min-w-0 items-center justify-center rounded-xl text-mist-400 transition-colors hover:bg-white/40"
+          className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 text-mist-400 transition-colors hover:bg-white/40"
         >
-          <LogIn size={22} strokeWidth={2.1} />
+          <LogIn size={20} strokeWidth={2.1} />
+          <span className="text-[9px] font-medium leading-tight">Login</span>
         </Link>
       </nav>
     </>
