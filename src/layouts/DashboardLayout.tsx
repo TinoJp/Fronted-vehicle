@@ -155,22 +155,22 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
             key={item.to}
             to={item.to}
             end={item.end}
-            aria-label={item.label}
+            aria-label={`${item.label} — Open ${item.label.toLowerCase()} page`}
             title={item.label}
             className={({ isActive }) =>
-              `flex min-h-12 min-w-0 items-center justify-center rounded-xl transition-colors ${
+              `flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 transition-colors ${
                 isActive ? 'bg-royal-500/15 text-royal-700' : 'text-mist-400 hover:bg-white/40'
               }`
             }
           >
-            <item.icon size={22} strokeWidth={2.1} />
-            <span className="sr-only">{item.label}</span>
+            <item.icon size={20} strokeWidth={2.1} />
+            <span className="max-w-full truncate text-[9px] font-medium leading-tight">{item.label}</span>
           </NavLink>
         ))}
         <button
           type="button"
           onClick={() => setMoreOpen(true)}
-          className={`flex min-h-12 min-w-0 items-center justify-center rounded-xl transition-colors ${
+          className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 transition-colors ${
             moreOpen || extraItems.some((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`))
               ? 'bg-royal-500/15 text-royal-700'
               : 'text-mist-400 hover:bg-white/40'
@@ -178,8 +178,8 @@ export default function DashboardLayout({ items, homePath }: { items: NavItem[];
           aria-label="More navigation options"
           aria-expanded={moreOpen}
         >
-          <MoreHorizontal size={23} />
-          <span className="sr-only">More</span>
+          <MoreHorizontal size={20} />
+          <span className="text-[9px] font-medium leading-tight">More</span>
         </button>
       </nav>
 
