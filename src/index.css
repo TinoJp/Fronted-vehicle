@@ -166,3 +166,72 @@
   .bg-navy-950\/60 { background-color: rgba(244, 245, 239, 0.68); }
   .bg-navy-950\/85 { background-color: rgba(244, 245, 239, 0.88); }
 }
+
+
+/* Mobile layout safeguards: keep content inside the viewport and let wide data scroll. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    min-width: 0;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .section-shell {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .page-shell {
+    width: 100%;
+    padding: 1rem 1rem 7rem;
+  }
+
+  /* Tables and dense data should scroll within their own area, not widen the page. */
+  .page-shell table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .page-shell input,
+  .page-shell select,
+  .page-shell textarea {
+    max-width: 100%;
+  }
+
+  .page-shell .grid > *,
+  .page-shell .flex > * {
+    min-width: 0;
+  }
+
+  /* Prevent long identifiers and URLs from forcing horizontal overflow. */
+  .page-shell :where(p, h1, h2, h3, h4, a, span, label) {
+    overflow-wrap: anywhere;
+  }
+}
